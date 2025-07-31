@@ -1,5 +1,33 @@
 // Mock data for the BlueOptima Code Insights dashboard
-export const mockVulnerabilities = [
+
+export interface SecurityIssue {
+  id: string;
+  title: string;
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  cvss: number;
+  type: 'CVE' | 'Secret' | 'SAST' | 'Dependency';
+  repository: string;
+  file: string;
+  line: number;
+  description: string;
+  remediation: string;
+  effort: string;
+  effortHours: number;
+  status: 'open' | 'in_progress' | 'resolved' | 'suppressed';
+  assignedTo: string | null;
+  assignedDate: string | null;
+  discoveredDate: string;
+  dueDate: string | null;
+  slaStatus: 'within_sla' | 'approaching_sla' | 'overdue';
+  owner: string;
+  tags: string[];
+  dependsOn?: string[];
+  impact: 'low' | 'medium' | 'high' | 'critical';
+  exploitability: 'low' | 'medium' | 'high';
+  fixComplexity: 'low' | 'medium' | 'high';
+}
+
+export const mockSecurityIssues: SecurityIssue[] = [
   {
     id: 'CVE-2024-1234',
     title: 'Critical SQL Injection vulnerability in user-auth module',
@@ -12,10 +40,18 @@ export const mockVulnerabilities = [
     description: 'Unsanitized user input directly passed to SQL query',
     remediation: 'Use parameterized queries or ORM to prevent SQL injection',
     effort: '2 hours',
+    effortHours: 2,
     status: 'open',
-    assignedTo: 'Alex Chen',
-    assignedDate: '2024-01-15',
-    discoveredDate: '2024-01-12'
+    assignedTo: null,
+    assignedDate: null,
+    discoveredDate: '2024-01-12',
+    dueDate: '2024-01-19',
+    slaStatus: 'overdue',
+    owner: 'Alex Chen',
+    tags: ['authentication', 'sql-injection', 'critical'],
+    impact: 'critical',
+    exploitability: 'high',
+    fixComplexity: 'medium'
   },
   {
     id: 'SEC-5678',
@@ -29,12 +65,122 @@ export const mockVulnerabilities = [
     description: 'AWS access key hardcoded in configuration file',
     remediation: 'Move sensitive data to environment variables or secret management service',
     effort: '30 minutes',
+    effortHours: 0.5,
     status: 'in_progress',
     assignedTo: 'Alex Chen',
     assignedDate: '2024-01-14',
-    discoveredDate: '2024-01-10'
+    discoveredDate: '2024-01-10',
+    dueDate: '2024-01-17',
+    slaStatus: 'within_sla',
+    owner: 'Riley Park',
+    tags: ['secrets', 'configuration', 'aws'],
+    impact: 'high',
+    exploitability: 'medium',
+    fixComplexity: 'low'
+  },
+  {
+    id: 'CVE-2024-9101',
+    title: 'Cross-Site Scripting (XSS) in user input validation',
+    severity: 'high',
+    cvss: 8.2,
+    type: 'CVE',
+    repository: 'frontend-app',
+    file: 'src/components/UserProfile.tsx',
+    line: 127,
+    description: 'User input not properly sanitized before rendering',
+    remediation: 'Implement proper input sanitization and output encoding',
+    effort: '4 hours',
+    effortHours: 4,
+    status: 'open',
+    assignedTo: 'Jordan Kim',
+    assignedDate: '2024-01-15',
+    discoveredDate: '2024-01-13',
+    dueDate: '2024-01-20',
+    slaStatus: 'within_sla',
+    owner: 'Sam Davis',
+    tags: ['xss', 'frontend', 'user-input'],
+    impact: 'high',
+    exploitability: 'medium',
+    fixComplexity: 'medium'
+  },
+  {
+    id: 'DEP-3456',
+    title: 'Vulnerable dependency: lodash@4.17.20',
+    severity: 'medium',
+    cvss: 5.3,
+    type: 'Dependency',
+    repository: 'frontend-app',
+    file: 'package.json',
+    line: 15,
+    description: 'Outdated lodash version with known security vulnerabilities',
+    remediation: 'Update lodash to version 4.17.21 or higher',
+    effort: '1 hour',
+    effortHours: 1,
+    status: 'open',
+    assignedTo: null,
+    assignedDate: null,
+    discoveredDate: '2024-01-14',
+    dueDate: '2024-01-28',
+    slaStatus: 'approaching_sla',
+    owner: 'Jordan Kim',
+    tags: ['dependency', 'lodash', 'npm'],
+    impact: 'medium',
+    exploitability: 'low',
+    fixComplexity: 'low'
+  },
+  {
+    id: 'SAST-7890',
+    title: 'Insecure random number generation',
+    severity: 'medium',
+    cvss: 4.8,
+    type: 'SAST',
+    repository: 'payment-gateway',
+    file: 'src/utils/tokenGenerator.py',
+    line: 34,
+    description: 'Using Math.random() for security-sensitive operations',
+    remediation: 'Use cryptographically secure random number generator',
+    effort: '45 minutes',
+    effortHours: 0.75,
+    status: 'resolved',
+    assignedTo: 'Riley Park',
+    assignedDate: '2024-01-10',
+    discoveredDate: '2024-01-08',
+    dueDate: '2024-01-15',
+    slaStatus: 'within_sla',
+    owner: 'Riley Park',
+    tags: ['cryptography', 'random', 'tokens'],
+    impact: 'medium',
+    exploitability: 'low',
+    fixComplexity: 'low'
+  },
+  {
+    id: 'SEC-2468',
+    title: 'Private key exposed in repository',
+    severity: 'critical',
+    cvss: 9.1,
+    type: 'Secret',
+    repository: 'api-gateway',
+    file: 'certs/private.key',
+    line: 1,
+    description: 'Private key file committed to version control',
+    remediation: 'Remove from repository, regenerate keys, use secret management',
+    effort: '3 hours',
+    effortHours: 3,
+    status: 'open',
+    assignedTo: null,
+    assignedDate: null,
+    discoveredDate: '2024-01-15',
+    dueDate: '2024-01-16',
+    slaStatus: 'overdue',
+    owner: 'Jordan Kim',
+    tags: ['private-key', 'secrets', 'critical'],
+    impact: 'critical',
+    exploitability: 'high',
+    fixComplexity: 'high'
   }
 ];
+
+export const mockVulnerabilities = mockSecurityIssues;
 
 export const mockRepositories = [
   {
