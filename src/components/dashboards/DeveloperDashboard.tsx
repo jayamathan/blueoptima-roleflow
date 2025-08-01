@@ -1,10 +1,15 @@
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { AlertTriangle, Bug, Shield, CheckCircle, Clock, ArrowUpRight } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AlertTriangle, Bug, Shield, CheckCircle, Clock, ArrowUpRight, GitPullRequest, Bell } from 'lucide-react';
+import { GitHubPRDashboard } from '@/components/github/GitHubPRDashboard';
+import { NotificationCenter } from '@/components/github/NotificationCenter';
 
 export function DeveloperDashboard() {
+  const [activeTab, setActiveTab] = useState('overview');
   const myIssues = [
     {
       id: 'CVE-2024-1234',
@@ -64,6 +69,25 @@ export function DeveloperDashboard() {
         <h1 className="text-3xl font-bold text-foreground">Welcome back, Alex</h1>
         <p className="text-muted-foreground">Here's what needs your attention today</p>
       </div>
+
+      {/* Navigation Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="overview" className="flex items-center gap-2">
+            <Shield className="h-4 w-4" />
+            Security Overview
+          </TabsTrigger>
+          <TabsTrigger value="github" className="flex items-center gap-2">
+            <GitPullRequest className="h-4 w-4" />
+            GitHub PRs
+          </TabsTrigger>
+          <TabsTrigger value="notifications" className="flex items-center gap-2">
+            <Bell className="h-4 w-4" />
+            Notifications
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="space-y-6 mt-6">
 
       {/* Quick Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -179,6 +203,16 @@ export function DeveloperDashboard() {
           </div>
         </CardContent>
       </Card>
+        </TabsContent>
+
+        <TabsContent value="github" className="mt-6">
+          <GitHubPRDashboard />
+        </TabsContent>
+
+        <TabsContent value="notifications" className="mt-6">
+          <NotificationCenter />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

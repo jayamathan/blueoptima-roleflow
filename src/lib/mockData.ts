@@ -312,3 +312,203 @@ export const mockComplianceData = [
     implemented: 10
   }
 ];
+
+// GitHub PR and Security Integration Data
+export interface GitHubPR {
+  id: string;
+  number: number;
+  title: string;
+  author: string;
+  branch: string;
+  repository: string;
+  status: 'open' | 'merged' | 'closed';
+  securityStatus: 'pending' | 'scanning' | 'passed' | 'failed' | 'blocked';
+  securityFindings: SecurityFinding[];
+  createdAt: string;
+  updatedAt: string;
+  url: string;
+  changedFiles: string[];
+  additions: number;
+  deletions: number;
+  commitSha: string;
+}
+
+export interface SecurityFinding {
+  id: string;
+  type: 'CVE' | 'Secret' | 'SAST' | 'Dependency';
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  title: string;
+  description: string;
+  file: string;
+  line: number;
+  column?: number;
+  rule: string;
+  suggestion: string;
+  autoFixAvailable: boolean;
+  autoFixCode?: string;
+  effort: string;
+  cvss?: number;
+  cwe?: string;
+  status: 'active' | 'suppressed' | 'fixed' | 'false_positive';
+  suppressionReason?: string;
+  suppressedBy?: string;
+  suppressedAt?: string;
+  fixedAt?: string;
+}
+
+export const mockGitHubPRs: GitHubPR[] = [
+  {
+    id: 'pr-1',
+    number: 142,
+    title: 'feat: Add user authentication system',
+    author: 'Alex Chen',
+    branch: 'feature/auth-system',
+    repository: 'user-service',
+    status: 'open',
+    securityStatus: 'failed',
+    securityFindings: [
+      {
+        id: 'finding-1',
+        type: 'CVE',
+        severity: 'critical',
+        title: 'SQL Injection vulnerability in login endpoint',
+        description: 'Direct string concatenation in SQL query allows injection attacks',
+        file: 'src/auth/login.js',
+        line: 45,
+        column: 23,
+        rule: 'security/detect-sql-injection',
+        suggestion: 'Use parameterized queries or prepared statements',
+        autoFixAvailable: true,
+        autoFixCode: `// Replace this:\nconst query = "SELECT * FROM users WHERE email = '" + email + "'";\n\n// With this:\nconst query = "SELECT * FROM users WHERE email = ?";\ndb.query(query, [email], callback);`,
+        effort: '15 minutes',
+        cvss: 9.8,
+        cwe: 'CWE-89',
+        status: 'active'
+      },
+      {
+        id: 'finding-2',
+        type: 'Secret',
+        severity: 'high',
+        title: 'Hardcoded database password',
+        description: 'Database password found in source code',
+        file: 'src/config/database.js',
+        line: 12,
+        rule: 'secret-detection/hardcoded-password',
+        suggestion: 'Move password to environment variable',
+        autoFixAvailable: true,
+        autoFixCode: `// Replace this:\nconst password = "mySecretPassword123";\n\n// With this:\nconst password = process.env.DB_PASSWORD;`,
+        effort: '5 minutes',
+        status: 'active'
+      }
+    ],
+    createdAt: '2024-01-15T10:30:00Z',
+    updatedAt: '2024-01-15T14:20:00Z',
+    url: 'https://github.com/blueoptima/user-service/pull/142',
+    changedFiles: ['src/auth/login.js', 'src/config/database.js', 'tests/auth.test.js'],
+    additions: 156,
+    deletions: 23,
+    commitSha: 'a1b2c3d4e5f6'
+  },
+  {
+    id: 'pr-2',
+    number: 138,
+    title: 'fix: Update dependencies to latest versions',
+    author: 'Jordan Kim',
+    branch: 'chore/update-deps',
+    repository: 'frontend-app',
+    status: 'open',
+    securityStatus: 'passed',
+    securityFindings: [],
+    createdAt: '2024-01-14T16:45:00Z',
+    updatedAt: '2024-01-15T09:15:00Z',
+    url: 'https://github.com/blueoptima/frontend-app/pull/138',
+    changedFiles: ['package.json', 'package-lock.json'],
+    additions: 45,
+    deletions: 67,
+    commitSha: 'f6e5d4c3b2a1'
+  },
+  {
+    id: 'pr-3',
+    number: 89,
+    title: 'feat: Implement payment processing module',
+    author: 'Riley Park',
+    branch: 'feature/payments',
+    repository: 'payment-gateway',
+    status: 'open',
+    securityStatus: 'scanning',
+    securityFindings: [
+      {
+        id: 'finding-3',
+        type: 'SAST',
+        severity: 'medium',
+        title: 'Weak random number generation',
+        description: 'Using Math.random() for security-sensitive token generation',
+        file: 'src/utils/tokenGenerator.js',
+        line: 28,
+        rule: 'security/weak-random',
+        suggestion: 'Use crypto.randomBytes() for cryptographically secure random numbers',
+        autoFixAvailable: true,
+        autoFixCode: `// Replace this:\nconst token = Math.random().toString(36);\n\n// With this:\nconst crypto = require('crypto');\nconst token = crypto.randomBytes(16).toString('hex');`,
+        effort: '10 minutes',
+        status: 'active'
+      }
+    ],
+    createdAt: '2024-01-13T11:20:00Z',
+    updatedAt: '2024-01-15T13:45:00Z',
+    url: 'https://github.com/blueoptima/payment-gateway/pull/89',
+    changedFiles: ['src/payment.js', 'src/utils/tokenGenerator.js', 'src/validation.js'],
+    additions: 289,
+    deletions: 12,
+    commitSha: 'b2a1f6e5d4c3'
+  }
+];
+
+export interface GitHubNotification {
+  id: string;
+  type: 'security_finding' | 'scan_complete' | 'fix_suggestion' | 'pr_blocked';
+  title: string;
+  message: string;
+  priority: 'low' | 'medium' | 'high' | 'critical';
+  prId: string;
+  timestamp: string;
+  actionRequired: boolean;
+  actionText?: string;
+  actionUrl?: string;
+}
+
+export const mockGitHubNotifications: GitHubNotification[] = [
+  {
+    id: 'notif-1',
+    type: 'security_finding',
+    title: 'Critical security issue found in PR #142',
+    message: 'SQL injection vulnerability detected in authentication module',
+    priority: 'critical',
+    prId: 'pr-1',
+    timestamp: '2024-01-15T14:20:00Z',
+    actionRequired: true,
+    actionText: 'Fix Now',
+    actionUrl: 'https://github.com/blueoptima/user-service/pull/142#discussion_r1234567'
+  },
+  {
+    id: 'notif-2',
+    type: 'scan_complete',
+    title: 'Security scan completed for PR #138',
+    message: 'No security issues found. PR is ready for review.',
+    priority: 'low',
+    prId: 'pr-2',
+    timestamp: '2024-01-15T09:15:00Z',
+    actionRequired: false
+  },
+  {
+    id: 'notif-3',
+    type: 'pr_blocked',
+    title: 'PR #142 blocked due to security issues',
+    message: 'Critical security findings must be resolved before merge',
+    priority: 'high',
+    prId: 'pr-1',
+    timestamp: '2024-01-15T14:25:00Z',
+    actionRequired: true,
+    actionText: 'View Issues',
+    actionUrl: 'https://github.com/blueoptima/user-service/pull/142'
+  }
+];
